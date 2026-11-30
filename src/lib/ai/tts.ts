@@ -162,7 +162,7 @@ async function callGeminiTtsPrimary(
   const geminiEnv = getGeminiEnv();
   if (!geminiEnv.configured || !geminiEnv.apiKey) {
     throw new AIServiceError(
-      "Google Gemini API key is not configured for neural voice synthesis.",
+      "AI service is not configured. Please add your Gemini API key for neural voice synthesis.",
       503,
       "GEMINI_NOT_CONFIGURED"
     );

@@ -71,7 +71,15 @@ set role = 'admin'
 where email = 'your-admin-email@example.com';
 ```
 
-### 4. Run Locally
+### 4. Run with Docker (No `.env` Required for Main Screen)
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:3000`. The main VoiceHelp application loads even without `.env` or secret API keys; database- and AI-dependent features display clear configuration notices until optional keys are provided.
+
+### 5. Run Locally
 
 ```bash
 npm install
@@ -80,7 +88,7 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-### 5. Run Automated Tests, Lint & Production Build
+### 6. Run Automated Tests, Lint & Production Build
 
 ```bash
 npm test

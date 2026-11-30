@@ -470,11 +470,21 @@ async function fetchNeuralAudio(
             ? Math.min(30 * 60 * 1000, Math.max(60_000, retrySecs * 1000))
             : DEFAULT_CLIENT_COOLDOWN_MS;
 
+        let reason = `tts-http-${res.status}`;
+        if (res.status === 503 && typeof res.json === "function") {
+          const errPayload = (await res.json().catch(() => null)) as
+            | { code?: string }
+            | null;
+          if (errPayload?.code === "GEMINI_NOT_CONFIGURED") {
+            reason = "gemini-not-configured";
+          }
+        }
+
         return {
           ok: false as const,
           status: res.status,
           retryAfterMs,
-          reason: `tts-http-${res.status}`,
+          reason,
         };
       }
 
@@ -758,14 +768,16 @@ async function runSpeechPipeline(
       return;
     }
 
-    // Circuit breaker on 429: stop hitting Gemini TTS temporarily and use fallback immediately
-    if (result.status === 429) {
+    // Circuit breaker on 429 or unconfigured Gemini key: use browser fallback immediately
+    if (result.status === 429 || result.reason === "gemini-not-configured") {
       clientNeuralCooldownUntil =
         Date.now() + (result.retryAfterMs ?? DEFAULT_CLIENT_COOLDOWN_MS);
     }
 
     callbacks?.onNotice?.(
-      "AI voice is temporarily unavailable. Trying another voice provider."
+      result.reason === "gemini-not-configured"
+        ? "AI voice service is not configured. Using browser voice fallback."
+        : "AI voice is temporarily unavailable. Trying another voice provider."
     );
   }
 

@@ -106,7 +106,7 @@ export async function callGeminiJsonWithFallback(
   const geminiEnv = getGeminiEnv();
   if (!geminiEnv.configured || !geminiEnv.apiKey) {
     throw new AIServiceError(
-      "Google Gemini API key is not configured on the server (GEMINI_API_KEY). You can continue using manual complaint entry.",
+      "AI service is not configured. Please add your Gemini API key (GEMINI_API_KEY). You can continue using manual complaint entry.",
       503,
       "GEMINI_NOT_CONFIGURED"
     );
