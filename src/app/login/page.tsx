@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { AlertCircle, Eye, EyeOff, Loader2, LogIn } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Info, Loader2, LogIn } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { SetupNotice } from "@/components/SetupNotice";
 import { Logo } from "@/components/Logo";
 
 function LoginFormContent() {
@@ -25,21 +24,16 @@ function LoginFormContent() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  if (!supabase) {
-    return (
-      <SetupNotice
-        title="Supabase Authentication Not Configured"
-        missingVars={[
-          "NEXT_PUBLIC_SUPABASE_URL",
-          "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-        ]}
-      />
-    );
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    if (!supabase) {
+      setError(
+        "Authentication is unavailable until Supabase is configured (NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY)."
+      );
+      return;
+    }
 
     if (!email.trim() || !password) {
       setError("Please enter both your email address and password.");
@@ -48,7 +42,7 @@ function LoginFormContent() {
 
     setLoading(true);
     try {
-      const { error: authError } = await supabase!.auth.signInWithPassword({
+      const { error: authError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
@@ -89,6 +83,21 @@ function LoginFormContent() {
             Sign in to register complaints and track updates.
           </p>
         </div>
+
+        {!supabase && (
+          <div
+            role="status"
+            className="mb-5 rounded-xl bg-amber-50 border border-amber-200 p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900"
+          >
+            <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <span>
+              Supabase credentials are not configured. Authentication is
+              unavailable until <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
+              and <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
+              are added.
+            </span>
+          </div>
+        )}
 
         {error && (
           <div

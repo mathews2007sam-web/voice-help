@@ -8,12 +8,12 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Info,
   Loader2,
   UserPlus,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { validatePassword } from "@/lib/validators";
-import { SetupNotice } from "@/components/SetupNotice";
 import { Logo } from "@/components/Logo";
 
 export default function RegisterPage() {
@@ -31,22 +31,17 @@ export default function RegisterPage() {
 
   const passwordStatus = useMemo(() => validatePassword(password), [password]);
 
-  if (!supabase) {
-    return (
-      <SetupNotice
-        title="Supabase Authentication Not Configured"
-        missingVars={[
-          "NEXT_PUBLIC_SUPABASE_URL",
-          "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-        ]}
-      />
-    );
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setSuccessMessage(null);
+
+    if (!supabase) {
+      setError(
+        "Registration is unavailable until Supabase is configured (NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY)."
+      );
+      return;
+    }
 
     const trimmedName = fullName.trim();
     const trimmedEmail = email.trim();
@@ -70,7 +65,7 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      const { data, error: signUpError } = await supabase!.auth.signUp({
+      const { data, error: signUpError } = await supabase.auth.signUp({
         email: trimmedEmail,
         password,
         options: {
@@ -123,6 +118,21 @@ export default function RegisterPage() {
             Register to voice civic issues and track their resolution.
           </p>
         </div>
+
+        {!supabase && (
+          <div
+            role="status"
+            className="mb-5 rounded-xl bg-amber-50 border border-amber-200 p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900"
+          >
+            <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <span>
+              Supabase credentials are not configured. Account creation is
+              unavailable until <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
+              and <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
+              are added.
+            </span>
+          </div>
+        )}
 
         {error && (
           <div

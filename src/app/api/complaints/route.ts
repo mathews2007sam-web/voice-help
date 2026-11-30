@@ -35,7 +35,11 @@ export async function GET() {
   const auth = await getAuthContext();
   if (!auth.configured || !auth.supabase) {
     return NextResponse.json(
-      { error: "Supabase is not configured.", missingEnv: auth.missingEnv },
+      {
+        error:
+          "Database configuration is unavailable. Please configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY before submitting complaints.",
+        missingEnv: auth.missingEnv,
+      },
       { status: 503 }
     );
   }
@@ -73,7 +77,11 @@ export async function POST(request: Request) {
   const auth = await getAuthContext();
   if (!auth.configured || !auth.supabase) {
     return NextResponse.json(
-      { error: "Supabase is not configured.", missingEnv: auth.missingEnv },
+      {
+        error:
+          "Database configuration is unavailable. Please configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY before submitting complaints.",
+        missingEnv: auth.missingEnv,
+      },
       { status: 503 }
     );
   }

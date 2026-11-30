@@ -1,6 +1,5 @@
 import { Search } from "lucide-react";
 import { getAuthContext } from "@/lib/supabase/server";
-import { SetupNotice } from "@/components/SetupNotice";
 import { ComplaintTrackerClient } from "@/components/ComplaintTrackerClient";
 import type { Complaint, ComplaintHistory, ComplaintWithHistory } from "@/lib/types";
 
@@ -16,19 +15,11 @@ export default async function TrackPage({
   const initialId = params.id?.trim() || "";
   const auth = await getAuthContext();
 
-  if (!auth.configured) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-10">
-        <SetupNotice missingVars={auth.missingEnv} />
-      </div>
-    );
-  }
-
   let recentCodes: { tracking_code: string; title: string }[] = [];
   let initialComplaint: ComplaintWithHistory | null = null;
   let initialError: string | null = null;
 
-  if (auth.user && auth.supabase) {
+  if (auth.configured && auth.user && auth.supabase) {
     const { data } = await auth.supabase
       .from("complaints")
       .select("tracking_code, title")
@@ -84,6 +75,7 @@ export default async function TrackPage({
       </div>
 
       <ComplaintTrackerClient
+        isConfigured={auth.configured}
         isAuthenticated={Boolean(auth.user)}
         recentCodes={recentCodes}
         initialId={initialId}

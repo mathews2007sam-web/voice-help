@@ -69,12 +69,14 @@ const SAMPLE_DEMO_COMPLAINT: ComplaintWithHistory = {
 };
 
 export function ComplaintTrackerClient({
+  isConfigured = true,
   isAuthenticated,
   recentCodes,
   initialId = "",
   initialComplaint = null,
   initialError = null,
 }: {
+  isConfigured?: boolean;
   isAuthenticated: boolean;
   recentCodes: { tracking_code: string; title: string }[];
   initialId?: string;
@@ -94,6 +96,13 @@ export function ComplaintTrackerClient({
       const trimmed = idToSearch.trim();
       if (!trimmed) {
         setError("Please enter a Complaint ID (e.g., VH-2026-A1B2C3).");
+        return;
+      }
+
+      if (!isConfigured) {
+        setError(
+          "Database configuration is unavailable. Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to look up saved complaints."
+        );
         return;
       }
 
@@ -127,7 +136,7 @@ export function ComplaintTrackerClient({
         setLoading(false);
       }
     },
-    [isAuthenticated]
+    [isAuthenticated, isConfigured]
   );
 
   function handleSearchSubmit(e: React.FormEvent) {
@@ -202,30 +211,35 @@ export function ComplaintTrackerClient({
           </div>
         )}
 
-        {/* Unauthenticated Privacy Prompt */}
+        {/* Unauthenticated / Unconfigured Privacy Prompt */}
         {!isAuthenticated && (
           <div className="rounded-xl bg-blue-50 border border-blue-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <Lock className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
               <div className="text-sm text-blue-950">
                 <p className="font-semibold">
-                  Sign in required to track real complaints
+                  {isConfigured
+                    ? "Sign in required to track real complaints"
+                    : "Database not configured — Sample Demo available"}
                 </p>
                 <p className="text-xs text-blue-800 mt-0.5">
-                  To protect citizen privacy, only the registering user or an
-                  authorized administrator can view private complaint records.
+                  {isConfigured
+                    ? "To protect citizen privacy, only the registering user or an authorized administrator can view private complaint records."
+                    : "Live complaint tracking requires NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. You can still preview the tracker workflow using the Sample Demo."}
                 </p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Link
-                href={`/login?redirect=${encodeURIComponent(
-                  queryId ? `/track?id=${queryId}` : "/track"
-                )}`}
-                className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition"
-              >
-                Sign In
-              </Link>
+              {isConfigured && (
+                <Link
+                  href={`/login?redirect=${encodeURIComponent(
+                    queryId ? `/track?id=${queryId}` : "/track"
+                  )}`}
+                  className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition"
+                >
+                  Sign In
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => {
